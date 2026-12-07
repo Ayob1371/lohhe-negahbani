@@ -50,11 +50,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create apk-latest out/lohhe-negahbani.apk \
-            --title "لوحه نگهبانی — APK" \
-            --notes "اپ اندروید لوحه نگهبانی (کاملاً آفلاین). نصب: فایل APK را دانلود و اجرا کنید؛ اگر اندروید هشدار داد، اجازه «نصب از منابع ناشناس» را بدهید. همیشه آخرین نسخه‌ی این فایل را نصب کنید." \
-            --clobber 2>/dev/null \
-            || gh release upload apk-latest out/lohhe-negahbani.apk --clobber
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release upload apk-latest out/lohhe-negahbani.apk --clobber
+          else
+            gh release create apk-latest out/lohhe-negahbani.apk \
+              --title "لوحه نگهبانی — APK" \
+              --notes "اپ اندروید لوحه نگهبانی (کاملاً آفلاین). نصب: فایل APK را دانلود و اجرا کنید؛ اگر اندروید هشدار داد، اجازه «نصب از منابع ناشناس» را بدهید. همیشه آخرین نسخه‌ی این فایل را نصب کنید."
+          fi
 
   pages:
     name: Deploy PWA to GitHub Pages
