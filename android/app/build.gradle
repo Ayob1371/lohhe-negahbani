@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'ir.mojban.lohhe'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'ir.mojban.lohhe'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+
+    /* keystore ثابت داخل مخزن تا امضای APK در همه بیلدها یکسان بماند
+       و نسخه جدید روی نسخه قبلی نصب شود */
+    signingConfigs {
+        appDebug {
+            storeFile file('../keystores/debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.appDebug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.10.0'
+}

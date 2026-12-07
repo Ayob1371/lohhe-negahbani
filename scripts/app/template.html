@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10314d">
+<!-- PWA: برای نصب روی صفحه اصلی موبایل -->
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="لوحه">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>لوحه نگهبانی</title>
+<style>
+/*__FONT_CSS__*/
+/*__APP_CSS__*/
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="logo-box" id="hdr-logo"><span class="logo-ph">جای<br>لوگو</span></div>
+  <div class="hd-txt">
+    <div class="hd-org" id="hdr-org">لوحه نگهبانی</div>
+    <div class="hd-sub">سامانه تنظیم لوحه نگهبانی روزانه</div>
+  </div>
+  <span class="hd-badge">نظام‌مند · منظم · عادلانه</span>
+</header>
+
+<main>
+  <!-- ============ لوحه ============ -->
+  <section id="view-board">
+    <div class="month-bar">
+      <button class="mb-btn" id="m-prev" title="ماه قبل" aria-label="ماه قبل">__IC_RIGHT__</button>
+      <div class="month-title"><span id="month-title-label">—</span>
+        <button class="today-btn" id="btn-today">امروز</button>
+      </div>
+      <button class="mb-btn" id="m-next" title="ماه بعد" aria-label="ماه بعد">__IC_LEFT__</button>
+    </div>
+
+    <div class="day-grid-wrap">
+      <div class="day-grid-head"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div>
+      <div class="day-grid" id="day-grid"></div>
+      <p class="hint" style="margin-top:8px;text-align:center">روز موردنظر را انتخاب کن — روزهایی که لوحه دارند نقطه طلایی دارند</p>
+    </div>
+
+    <div class="export-bar">
+      <button class="btn gold" id="ex-pdf">__IC_PDF__ PDF</button>
+      <button class="btn gold" id="ex-xls">__IC_XLS__ Excel</button>
+      <button class="btn gold" id="ex-png">__IC_IMG__ عکس</button>
+      <button class="btn ghost" id="ex-print">__IC_PRINT__ چاپ</button>
+    </div>
+
+    <div class="quick-bar">
+      <button class="btn ghost sm" id="btn-copy-prev-day">__IC_COPY__ کپی از روز قبل</button>
+      <button class="btn ghost sm" id="btn-clear-day">__IC_ERASER__ پاک‌کردن این روز</button>
+      <button class="btn ghost sm" id="btn-template">__IC_SLIDERS__ قالب</button>
+    </div>
+
+    <div id="board-empty" class="empty-note" style="display:none">
+      👈 اول از تب «پرسنل» اسامی نگهبان‌ها را اضافه کن، بعد روی هر قسمت لوحه بزن و اسامی را انتخاب کن (می‌توانی چند نفر انتخاب کنی).
+    </div>
+
+    <div class="banner-box" id="banner-box" style="display:none"></div>
+    <div class="panels-wrap" id="panels-wrap"></div>
+
+    <div class="legend" style="justify-content:center">
+      <span><i style="background:var(--panel-navy)"></i>روی خانه اسامی بزن تا نگهبان‌ها را انتخاب کنی</span>
+      <span><i style="background:var(--gold-dark)"></i>روی عنوان لوحه یا اسم محل نگهبانی بزن تا تغییر نام بدهی</span>
+    </div>
+  </section>
+
+  <!-- ============ پرسنل ============ -->
+  <section id="view-personnel" style="display:none">
+    <div class="card">
+      <h3>__IC_PERSON__ اضافه‌کردن نگهبان</h3>
+      <div class="row2">
+        <div class="field" style="margin:0"><input id="per-input" placeholder="نام و نام خانوادگی" autocomplete="off"></div>
+        <button class="btn" id="per-add">__IC_PLUS__ افزودن</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>__IC_PERSON__ فهرست پرسنل
+        <span class="chip on" id="per-count" style="margin-right:auto">۰ نفر</span>
+      </h3>
+      <div class="search-box" style="margin-bottom:6px">
+        <input id="per-search" placeholder="جستجو…">__IC_SEARCH__
+      </div>
+      <div id="personnel-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ آمار ============ -->
+  <section id="view-stats" style="display:none">
+    <div class="card">
+      <h3>__IC_CHART__ آمار شیفت‌ها <span class="chip on" id="stats-sub" style="margin-right:auto"></span></h3>
+      <div class="seg" id="stat-seg">
+        <button data-m="tot" class="active">کل</button>
+        <button data-m="s0">شیفت روز</button>
+        <button data-m="s1">شیفت شب</button>
+      </div>
+      <div id="stats-body"></div>
+      <p class="hint" style="margin-top:10px">این آمار از لوحه‌های روزانه‌ی همین ماه ساخته می‌شود تا توزیع شیفت بین همه عادلانه باشد.</p>
+    </div>
+  </section>
+
+  <!-- ============ تنظیمات ============ -->
+  <section id="view-settings" style="display:none">
+    <div class="card">
+      <h3>__IC_SLIDERS__ قالب لوحه</h3>
+      <p class="hint" style="margin-bottom:12px">متن کادر کلی، عنوان پنل‌ها، پست‌ها، شیفت‌ها و حالت خط‌ها از همین‌جا تنظیم می‌شود.</p>
+      <button class="btn block gold" id="btn-template2">__IC_SLIDERS__ باز کردن تنظیمات قالب</button>
+    </div>
+    <div class="card">
+      <h3>__IC_IMG__ لوگو</h3>
+      <div class="logo-prev" id="logo-prev"></div>
+      <p class="hint" style="text-align:center;margin:8px 0 12px">لوگو (اگر نمایش فعال باشد) داخل کادر کلی بالای لوحه می‌آید</p>
+      <div class="row2">
+        <button class="btn ghost" id="btn-logo">__IC_UPLOAD__ آپلود لوگو</button>
+        <button class="btn danger" id="btn-logo-del">حذف</button>
+      </div>
+      <input type="file" id="logo-file" accept="image/*" style="display:none">
+    </div>
+    <div class="card">
+      <h3>__IC_DOWN__ پشتیبان‌گیری</h3>
+      <p class="hint" style="margin-bottom:10px">داده‌ها فقط روی همین دستگاه ذخیره می‌شوند؛ هر از گاهی پشتیبان بگیر تا با پاک‌شدن مرورگر چیزی از دست نرود.</p>
+      <div class="row2">
+        <button class="btn" id="btn-backup">__IC_DOWN__ دانلود پشتیبان</button>
+        <button class="btn ghost" id="btn-restore">__IC_UPLOAD__ بازیابی</button>
+      </div>
+      <input type="file" id="restore-file" accept="application/json,.json" style="display:none">
+    </div>
+    <div class="card">
+      <h3>__IC_GEAR__ نصب روی گوشی</h3>
+      <button class="btn gold block" id="btn-install" style="display:none">نصب اپ روی گوشی</button>
+      <p class="hint">در نسخه‌ی آنلاین: همین صفحه را با Chrome گوشی باز کن و «افزودن به صفحه اصلی» بزن — مثل یک اپ آیکون می‌گیرد و بدون اینترنت هم باز می‌شود. نسخه‌ی آفلاین (فایل HTML) هم روی هر دستگاهی با مرورگر باز می‌شود.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--danger)">__IC_TRASH__ بازنشانی</h3>
+      <button class="btn danger block" id="btn-reset">پاک‌کردن همه‌ی داده‌ها</button>
+    </div>
+  </section>
+</main>
+
+<!-- تب‌بار -->
+<nav class="tabbar">
+  <button id="tab-board" class="active">__IC_GRID__<span>لوحه</span></button>
+  <button id="tab-personnel">__IC_PERSON__<span>پرسنل</span></button>
+  <button id="tab-stats">__IC_CHART__<span>آمار</span></button>
+  <button id="tab-settings">__IC_GEAR__<span>تنظیمات</span></button>
+</nav>
+
+<!-- شیت انتخاب چندنفره -->
+<div class="mask" id="mask-pick"></div>
+<div class="sheet" id="sheet-pick">
+  <div class="sheet-hd"><b id="pick-title">انتخاب نگهبان</b><button class="x">__IC_X__</button></div>
+  <div class="sheet-body">
+    <div class="search-box"><input id="pick-search" placeholder="جستجوی نام…">__IC_SEARCH__</div>
+    <div class="sel-chips" id="sel-chips"></div>
+    <div class="p-list" id="pick-list"></div>
+    <div class="row2" style="margin-top:12px">
+      <button class="btn danger" id="pick-clear">__IC_ERASER__ خالی‌کردن</button>
+      <button class="btn" id="pick-save">__IC_CHECK__ ثبت</button>
+    </div>
+  </div>
+</div>
+
+<!-- شیت ویرایش پرسنل -->
+<div class="mask" id="mask-edit"></div>
+<div class="sheet" id="sheet-edit">
+  <div class="sheet-hd"><b>ویرایش نام</b><button class="x">__IC_X__</button></div>
+  <div class="sheet-body">
+    <div class="field"><input id="edit-name" placeholder="نام جدید"></div>
+    <button class="btn block" id="edit-save">__IC_CHECK__ ذخیره</button>
+  </div>
+</div>
+
+<!-- شیت تغییر نام محل نگهبانی / عنوان لوحه -->
+<div class="mask" id="mask-post"></div>
+<div class="sheet" id="sheet-post">
+  <div class="sheet-hd"><b id="sheet-post-ttl">تغییر نام محل نگهبانی</b><button class="x">__IC_X__</button></div>
+  <div class="sheet-body">
+    <div class="field"><input id="post-name" placeholder="نام جدید"></div>
+    <p class="hint" id="sheet-post-hint">برای افزودن، حذف یا جابه‌جایی ترتیب محل‌ها، دکمه «قالب» را باز کن.</p>
+    <button class="btn block" id="post-save">__IC_CHECK__ ذخیره</button>
+  </div>
+</div>
+
+<!-- مودال قالب لوحه -->
+<div class="modal-mask" id="tpl-mask">
+  <div class="modal">
+    <h3 style="font-size:1rem;color:var(--navy-800);margin-bottom:4px">__IC_SLIDERS__ قالب لوحه</h3>
+
+    <h4>کادر کلی بالای لوحه</h4>
+    <div class="field"><label>متن کادر کلی (در سربرگ PDF، عکس و چاپ هم می‌آید)</label><textarea id="tpl-banner" rows="2"></textarea></div>
+    <label class="check-row"><input type="checkbox" id="tpl-banner-show"> نمایش کادر کلی</label>
+
+    <h4>عنوان و شیفت‌ها</h4>
+    <div class="field"><label>عنوان داخل پنل‌ها</label><input id="tpl-paneltitle"></div>
+    <div class="row2">
+      <div class="field"><label>نام شیفت ۱</label><input id="tpl-shift1"></div>
+      <div class="field"><label>نام شیفت ۲</label><input id="tpl-shift2"></div>
+    </div>
+
+    <h4>پست‌ها (۳ ستون لوحه)</h4>
+    <div class="post-list-edit" id="tpl-posts"></div>
+    <button class="btn ghost sm" id="tpl-addpost" style="margin-top:8px">__IC_PLUS__ افزودن پست (تا ۶ پست)</button>
+
+    <h4>حالت خط‌های اسامی</h4>
+    <div class="field"><label>خط زیر اسامی وقتی ۲ نفر یا بیشتر هستند</label>
+      <select id="tpl-linemode">
+        <option value="under">زیر هر اسم یک خط (مطابق درپ ورودی در عکس)</option>
+        <option value="between">فقط بین اسامی خط باشد (آخرین اسم بدون خط)</option>
+        <option value="none">بدون خط — همه اسامی کشیده شوند</option>
+      </select>
+    </div>
+    <label class="check-row"><input type="checkbox" id="tpl-spare"> یک خط خالی اضافه برای ثبت دستی بعداً</label>
+
+    <h4>کاغذ و چاپ</h4>
+    <div class="row2">
+      <div class="field"><label>اندازه کاغذ</label>
+        <select id="tpl-paper">
+          <option value="A4">A4 — اندازه استاندارد</option>
+          <option value="A5">A5 — همه کادرها خودکار تنظیم می‌شوند</option>
+        </select>
+      </div>
+      <div class="field"><label>جهت کاغذ</label>
+        <select id="tpl-orient">
+          <option value="landscape">افقی (خوابیده)</option>
+          <option value="portrait">عمودی (ایستاده)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>حالت دو پنل در کاغذ</label>
+      <select id="tpl-layout">
+        <option value="side">دو پنل کنار هم</option>
+        <option value="stacked">دو پنل زیر هم</option>
+      </select>
+    </div>
+    <label class="check-row"><input type="checkbox" id="tpl-fillpage"> در PDF و عکس، کادر اسامی تا انتهای کاغذ کشیده شود</label>
+    <label class="check-row"><input type="checkbox" id="tpl-logoshow"> نمایش لوگو داخل کادر کلی</label>
+
+    <div class="row2" style="margin-top:14px">
+      <button class="btn ghost" id="tpl-reset">بازگشت به پیش‌فرض</button>
+      <button class="btn ghost" id="tpl-cancel">انصراف</button>
+      <button class="btn" id="tpl-save">__IC_CHECK__ ذخیره قالب</button>
+    </div>
+  </div>
+</div>
+
+<!-- چاپ و رأس گرفتن عکس -->
+<div id="printArea"></div>
+<div id="capWrap" style="position:absolute;left:-99999px;top:0;width:1123px;direction:rtl;z-index:-1"></div>
+
+<!--__LIBS__-->
+<script>
+/*__APP_JS__*/
+</script>
+</body>
+</html>

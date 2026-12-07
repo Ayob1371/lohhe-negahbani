@@ -1,0 +1,14 @@
+android/.gradle/
+android/app/build/
+android/build/
+android/app/src/main/assets/
+android/app/src/main/res/mipmap-*/
+android/keystores/debug.keystore
+site/
+cf-pages/
+download/
+vendor/
+*.iml
+.idea/
+.zcode-site/
+__pycache__/

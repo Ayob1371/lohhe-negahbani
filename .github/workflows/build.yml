@@ -1,0 +1,88 @@
+name: build
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install pillow
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build web app and wire assets into Android project
+        run: python scripts/prepare_repo_assets.py
+
+      - name: Build APK
+        run: gradle -p android assembleDebug --no-daemon
+
+      - name: Prepare APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/lohhe-negahbani.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lohhe-negahbani-apk
+          path: out/lohhe-negahbani.apk
+
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create apk-latest out/lohhe-negahbani.apk \
+            --title "لوحه نگهبانی — APK" \
+            --notes "اپ اندروید لوحه نگهبانی (کاملاً آفلاین). نصب: فایل APK را دانلود و اجرا کنید؛ اگر اندروید هشدار داد، اجازه «نصب از منابع ناشناس» را بدهید. همیشه آخرین نسخه‌ی این فایل را نصب کنید." \
+            --clobber 2>/dev/null \
+            || gh release upload apk-latest out/lohhe-negahbani.apk --clobber
+
+  pages:
+    name: Deploy PWA to GitHub Pages
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install pillow
+
+      - name: Build web app
+        run: python scripts/prepare_repo_assets.py
+
+      - name: Enable GitHub Pages (only first time)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST repos/${{ github.repository }}/pages -f build_type=workflow \
+            || echo "Pages already enabled — continuing"
+
+      - name: Upload pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
